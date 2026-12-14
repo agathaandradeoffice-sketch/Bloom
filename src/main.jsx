@@ -8,6 +8,7 @@ import './style.css'
 
 import { artwork, categories } from './catalog.mjs'
 import { DeleteDialog } from './BloomDialog.jsx'
+import Intelligence from './Intelligence.jsx'
 import ProductArt from './ProductArt.jsx'
 import ProductName, { BrandName } from './ProductName.jsx'
 import { Photo, PhotoPicker } from './Photo.jsx'
@@ -140,6 +141,15 @@ function App() {
   const [install, setInstall] = useState(null)
   const [installed, setInstalled] = useState(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches)
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [intelligence, setIntelligence] = useState(location.hash === '#inteligencia')
+  useEffect(() => {
+    function navigate() {
+      setIntelligence(location.hash === '#inteligencia')
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
   const [editor, setEditor] = useState(null)
   const help = useRef(null)
 
@@ -190,6 +200,11 @@ function App() {
   return <>
     <header>
       <div className="brand"><img src="./lotus-192.png" alt="" />Meu armário de beleza</div>
+      <nav aria-label="Bloom">
+        <a href={intelligence ? '#armario' : '#inteligencia'}>
+          <span aria-hidden="true">{intelligence ? '←' : '✦'}</span>
+          {intelligence ? 'Voltar ao armário' : 'Inteligência'}
+        </a>
       {!installed && <button className="install" onClick={() => {
         if (!install) return help.current.showModal()
         install.prompt()
@@ -199,10 +214,12 @@ function App() {
           <path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>
         </svg>Instalar<span> Bloom</span>
       </button>}
+      </nav>
     </header>
     <main>
       <h1>Bloom</h1>
       <p lang="en">Beauty starts from within.</p>
+      {intelligence ? <Intelligence /> : <>
       {!products.length && <>
         <img className="vanity" src="./penteadeira.svg" alt="" />
         <h2>Seu armário de beleza está vazio</h2>
@@ -222,6 +239,7 @@ function App() {
         {cards.map(({ item, expiry }) => <ProductCard key={item.id} item={item} expiry={expiry}
           onPhoto={() => setEditor({ item })} onDelete={() => setPendingDelete(item)} />)}
       </ul>}
+      </>}
     </main>
     {pendingDelete && <DeleteDialog item={pendingDelete} onClose={() => setPendingDelete(null)}
       onConfirm={() => remove(pendingDelete)} />}
