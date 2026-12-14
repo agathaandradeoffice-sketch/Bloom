@@ -1,0 +1,49 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: #612a43;
+  background: radial-gradient(ellipse at center, #ffe2ec, transparent 67%), #fff8fa;
+  font: 400 16px/1.5 'DM Sans', sans-serif;
+}
+header, .brand, button, li { display: flex; align-items: center }
+header { justify-content: space-between; padding: 22px 5vw; font-size: clamp(13px, 3.7vw, 16px); font-weight: 600 }
+.brand { gap: 9px }
+.brand img { width: 36px; border-radius: 50% }
+button {
+  background: transparent; cursor: pointer; border: 0; color: #98335b;
+  font: 600 15px 'DM Sans', sans-serif; min-height: 44px; justify-content: center;
+}
+.install { border: 1px solid #ebbbcc; border-radius: 40px; padding: 0 16px; font-size: 14px }
+.install svg { margin-right: 7px }
+.install span { white-space: pre }
+button:hover { background: #ffebf2 }
+main { text-align: center; padding: clamp(14px, 5svh, 72px) 16px 42px }
+h1, h2 { font: 600 32px/1.1 'Cormorant Garamond', Georgia, serif; margin: 0; letter-spacing: -.035em }
+h1 { font-size: clamp(86px, 14svh, 130px); line-height: .95; color: #ae3767; letter-spacing: -.065em; padding-right: .05em }
+main > p { margin: 12px 0 0; font-size: clamp(14px, 3.9vw, 17px); color: #86485e }
+.vanity { display: block; width: min(100%, 51svh, 464px); margin: 2.8svh auto }
+main h2 { font-size: clamp(27px, 5vw, 34px); text-wrap: balance }
+.primary {
+  background: #bf3e73; color: white; gap: 8px; border-radius: 50px; padding: 0 27px;
+  min-height: 52px; margin: 25px auto 0; box-shadow: 0 8px 20px #b12e6226;
+}
+.primary:hover { background: #a92a5e }
+.primary span { font-size: 21px; font-weight: 400 }
+dialog, section { width: min(92%, 420px); margin: auto; padding: 28px; background: #fffafb; color: inherit; border: none; border-radius: 24px }
+dialog::backdrop { background: #51233655; backdrop-filter: blur(4px) }
+dialog button { width: 100%; margin-top: 10px }
+dialog p { font-size: 14px }
+label { display: block; margin-top: 22px }
+input { display: block; width: 100%; font: inherit; padding: 10px; border: 1px solid #db9db6; border-radius: 10px; margin-top: 6px }
+section { margin-top: 44px }
+ul { padding: 0; margin-bottom: 0 }
+li { justify-content: space-between; gap: 12px; text-align: left; overflow-wrap: anywhere; border-top: 1px solid #f1d4df; padding: 6px 0 }
+li button { font-size: 13px }
+@media (max-width: 480px) {
+  .install span { display: none }
+  .install { padding: 0 11px }
+  .brand img { width: 29px }
+  main h2 { max-width: 250px; margin: auto; font-size: 31px }
+  header { padding: 14px 4vw }
+}
