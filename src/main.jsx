@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/dm-sans/latin-400.css'
 import '@fontsource/dm-sans/latin-600.css'
+import { expiryInfo } from './expiry.mjs'
 import './style.css'
 
 const storageKey = 'bloom.produtos.v1'
@@ -14,7 +15,30 @@ const categories = {
   Perfume: 'M9 3h6v4H9z M12 7v3 M7 10h10q3 0 3 3v5q0 3-3 3H7q-3 0-3-3v-5q0-3 3-3z M10 14h4v3h-4z',
 }
 
-function ProductCard({ item, onDelete }) {
+function useToday() {
+  const [today, setToday] = useState(() => new Date())
+  useEffect(() => {
+    let timer
+    function refresh() {
+      const now = new Date()
+      setToday(now)
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      clearTimeout(timer)
+      timer = setTimeout(refresh, midnight - now)
+    }
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [])
+  return today
+}
+
+function ProductCard({ item, expiry, onDelete }) {
   return <li>
     <div className="category">
       {item.category && <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
@@ -25,6 +49,12 @@ function ProductCard({ item, onDelete }) {
     </div>
     <h3>{item.name}</h3>
     <p>{item.brand || 'Marca não informada'}</p>
+    {expiry && <>
+      <time dateTime={item.expiry}>Vence em {expiry.label}</time>
+      {expiry.status && <span className={'badge ' + expiry.status}>
+        {expiry.status === 'soon' ? 'Vence em breve' : 'Vencido'}
+      </span>}
+    </>}
     <button aria-label={'Excluir ' + item.name} onClick={() => {
       if (window.confirm('Excluir “' + item.name + '” do armário?')) onDelete()
     }}>Excluir</button>
@@ -38,6 +68,10 @@ function readProducts() {
 
 function App() {
   const [products, setProducts] = useState(readProducts)
+  const today = useToday()
+  const cards = products.map(item => ({ item, expiry: expiryInfo(item.expiry, today) })).reverse()
+  const soon = cards.filter(card => card.expiry?.status === 'soon').length
+  const expired = cards.filter(card => card.expiry?.status === 'expired').length
   const [error, setError] = useState('')
   const [install, setInstall] = useState(null)
   const [installed, setInstalled] = useState(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches)
@@ -70,7 +104,10 @@ function App() {
     const brand = form.elements.brand.value.trim()
     const category = form.elements.category.value
     if (!brand || !category) return
-    save([...products, { name, brand, category, id: crypto.randomUUID() }])
+    const field = form.elements.expiry
+    // Navegadores sem seletor de mês usam o formato brasileiro MM/AAAA.
+    const expiry = field.type === 'month' ? field.value : field.value.split('/').reverse().join('-')
+    save([...products, { name, brand, category, expiry, id: crypto.randomUUID() }])
     add.current.close()
   }
 
@@ -100,9 +137,13 @@ function App() {
           <span aria-hidden="true">＋</span> Adicionar produto
         </button>
       </div>
+      {products.length > 0 && <div className="summary" aria-live="polite">
+        <div className="soon"><strong>{soon}</strong> {soon === 1 ? 'vence em breve' : 'vencem em breve'}</div>
+        <div className="expired"><strong>{expired}</strong> {expired === 1 ? 'vencido' : 'vencidos'}</div>
+      </div>}
       {error && <p role="alert">{error}</p>}
       {products.length > 0 && <ul aria-label="Meus produtos">
-        {products.slice().reverse().map(item => <ProductCard key={item.id} item={item}
+        {cards.map(({ item, expiry }) => <ProductCard key={item.id} item={item} expiry={expiry}
           onDelete={() => save(products.filter(p => p.id !== item.id))} />)}
       </ul>}
     </main>
@@ -116,6 +157,10 @@ function App() {
             <option value="" disabled>Selecione uma categoria</option>
             {Object.keys(categories).map(category => <option key={category}>{category}</option>)}
           </select>
+        </label>
+        <label>Validade <small>(opcional)</small>
+          <input name="expiry" type="month" min="1000-01" max="9999-12"
+            placeholder="MM/AAAA" pattern="(0[1-9]|1[0-2])/[1-9][0-9]{3}" title="Informe o mês e o ano no formato MM/AAAA" />
         </label>
         <p>Seu armário fica salvo só neste navegador.</p>
         <button className="primary">Salvar</button>
