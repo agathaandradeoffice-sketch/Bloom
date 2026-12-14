@@ -9,6 +9,8 @@ import './style.css'
 import { artwork, categories } from './catalog.mjs'
 import ProductArt from './ProductArt.jsx'
 import ProductName from './ProductName.jsx'
+import { Photo, PhotoPicker } from './Photo.jsx'
+import { writePhoto, deletePhoto } from './photos.js'
 
 const storageKey = 'bloom.produtos.v1'
 
@@ -35,10 +37,12 @@ function useToday() {
   return today
 }
 
-function ProductCard({ item, expiry, onDelete }) {
+function ProductCard({ item, expiry, onDelete, onPhoto }) {
   return <li>
     <div className="card-top">
-      <ProductArt type={artwork(item.name)} />
+      {item.photoId
+        ? <Photo id={item.photoId} alt={'Foto de ' + item.name} fallback={<ProductArt type={artwork(item.name)} />} />
+        : <ProductArt type={artwork(item.name)} />}
       <div className="category">{item.category || 'Sem categoria'}</div>
     </div>
     <h3>{item.name}</h3>
@@ -49,15 +53,82 @@ function ProductCard({ item, expiry, onDelete }) {
         {expiry.status === 'soon' ? 'Vence em breve' : 'Vencido'}
       </span>}
     </>}
-    <button aria-label={'Excluir ' + item.name} onClick={() => {
-      if (window.confirm('Excluir “' + item.name + '” do armário?')) onDelete()
-    }}>Excluir</button>
+    <div className="card-actions">
+      <button onClick={onPhoto}>{item.photoId ? 'Editar foto' : 'Adicionar foto'}</button>
+      <button aria-label={'Excluir ' + item.name} onClick={() => {
+        if (window.confirm('Excluir “' + item.name + '” do armário?')) onDelete()
+      }}>Excluir</button>
+    </div>
   </li>
 }
 
 function readProducts() {
   try { return JSON.parse(localStorage.getItem(storageKey)) || [] }
   catch { return [] }
+}
+
+function ProductEditor({ item, onSave, onClose }) {
+  const dialog = useRef(null)
+  // undefined mantém a foto atual, null indica remoção explícita.
+  const [draft, setDraft] = useState(undefined)
+  const [busy, setBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { dialog.current.showModal() }, [])
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy || saving) return
+    const product = item || newProduct(event.currentTarget)
+    if (!product) return
+    setSaving(true)
+    try {
+      await onSave(product, draft)
+      dialog.current.close()
+    } catch {
+      setError('Não foi possível salvar. Verifique o espaço disponível e o armazenamento do navegador.')
+      setSaving(false)
+    }
+  }
+
+  return <dialog ref={dialog} aria-labelledby="editor-title" onClose={onClose}
+    onCancel={event => { if (saving) event.preventDefault() }}>
+    <form onSubmit={submit}>
+      <h2 id="editor-title">{item ? 'Foto do produto' : 'Adicionar produto'}</h2>
+      {item ? <p className="edit-name">{item.name}</p> : <>
+        <ProductName />
+        <label>Marca<input name="brand" required pattern=".*\S.*" maxLength="80" placeholder="Ex. Natura" /></label>
+        <label>Categoria
+          <select name="category" required defaultValue="">
+            <option value="" disabled>Selecione uma categoria</option>
+            {categories.map(category => <option key={category}>{category}</option>)}
+          </select>
+        </label>
+        <label>Validade <small>(opcional)</small>
+          <input name="expiry" type="month" min="1000-01" max="9999-12"
+            placeholder="MM/AAAA" pattern="(0[1-9]|1[0-2])/[1-9][0-9]{3}" title="Informe o mês e o ano no formato MM/AAAA" />
+        </label>
+      </>}
+      <PhotoPicker id={item?.photoId} draft={draft} onChange={setDraft}
+        busy={busy} saving={saving} setBusy={setBusy} />
+      <p>Seus produtos e fotos ficam só neste navegador.</p>
+      {error && <p role="alert">{error}</p>}
+      <button className="primary" disabled={busy || saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
+      <button type="button" disabled={saving} onClick={() => dialog.current.close()}>Cancelar</button>
+    </form>
+  </dialog>
+}
+
+function newProduct(form) {
+  const name = form.elements.product.value.trim()
+  if (!name) return
+  const brand = form.elements.brand.value.trim()
+  const category = form.elements.category.value
+  if (!brand || !category) return
+  const field = form.elements.expiry
+  // Navegadores sem seletor de mês usam o formato brasileiro MM/AAAA.
+  const expiry = field.type === 'month' ? field.value : field.value.split('/').reverse().join('-')
+  return { name, brand, category, expiry, id: crypto.randomUUID() }
 }
 
 function App() {
@@ -69,7 +140,7 @@ function App() {
   const [error, setError] = useState('')
   const [install, setInstall] = useState(null)
   const [installed, setInstalled] = useState(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches)
-  const add = useRef(null)
+  const [editor, setEditor] = useState(null)
   const help = useRef(null)
 
   useEffect(() => {
@@ -81,28 +152,39 @@ function App() {
   }, [])
 
   function save(list) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(list))
-      setError('')
-    } catch {
-      setError('O navegador bloqueou o armazenamento. As alterações podem se perder ao fechar o Bloom.')
-    }
+    localStorage.setItem(storageKey, JSON.stringify(list))
     setProducts(list)
+    setError('')
   }
 
-  function submit(event) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const name = form.elements.product.value.trim()
-    if (!name) return
-    const brand = form.elements.brand.value.trim()
-    const category = form.elements.category.value
-    if (!brand || !category) return
-    const field = form.elements.expiry
-    // Navegadores sem seletor de mês usam o formato brasileiro MM/AAAA.
-    const expiry = field.type === 'month' ? field.value : field.value.split('/').reverse().join('-')
-    save([...products, { name, brand, category, expiry, id: crypto.randomUUID() }])
-    add.current.close()
+  function discardPhoto(id) {
+    if (id) deletePhoto(id).catch(() => setError('Não foi possível apagar o arquivo da foto neste aparelho.'))
+  }
+
+  async function saveProduct(product, draft) {
+    const updated = { ...product }
+    if (draft) {
+      updated.photoId = crypto.randomUUID()
+      await writePhoto(updated.photoId, draft)
+    } else if (draft === null) {
+      delete updated.photoId
+    }
+    try {
+      save(editor.item ? products.map(p => p.id === updated.id ? updated : p) : [...products, updated])
+    } catch (error) {
+      if (draft) discardPhoto(updated.photoId)
+      throw error
+    }
+    if (updated.photoId !== product.photoId) discardPhoto(product.photoId)
+  }
+
+  function remove(item) {
+    try {
+      save(products.filter(p => p.id !== item.id))
+      discardPhoto(item.photoId)
+    } catch {
+      setError('Não foi possível excluir o produto. Verifique o armazenamento do navegador.')
+    }
   }
 
   return <>
@@ -127,7 +209,7 @@ function App() {
       </>}
       <div className="toolbar">
         <p role="status">{products.length} {products.length === 1 ? 'produto' : 'produtos'}</p>
-        <button className="primary" onClick={() => add.current.showModal()}>
+        <button className="primary" onClick={() => setEditor({})}>
           <span aria-hidden="true">＋</span> Adicionar produto
         </button>
       </div>
@@ -138,29 +220,10 @@ function App() {
       {error && <p role="alert">{error}</p>}
       {products.length > 0 && <ul aria-label="Meus produtos">
         {cards.map(({ item, expiry }) => <ProductCard key={item.id} item={item} expiry={expiry}
-          onDelete={() => save(products.filter(p => p.id !== item.id))} />)}
+          onPhoto={() => setEditor({ item })} onDelete={() => remove(item)} />)}
       </ul>}
     </main>
-    <dialog ref={add} onClose={event => event.target.querySelector('form').reset()} aria-labelledby="new">
-      <form onSubmit={submit}>
-        <h2 id="new">Adicionar produto</h2>
-        <ProductName />
-        <label>Marca<input name="brand" required pattern=".*\S.*" maxLength="80" placeholder="Ex. Natura" /></label>
-        <label>Categoria
-          <select name="category" required defaultValue="">
-            <option value="" disabled>Selecione uma categoria</option>
-            {categories.map(category => <option key={category}>{category}</option>)}
-          </select>
-        </label>
-        <label>Validade <small>(opcional)</small>
-          <input name="expiry" type="month" min="1000-01" max="9999-12"
-            placeholder="MM/AAAA" pattern="(0[1-9]|1[0-2])/[1-9][0-9]{3}" title="Informe o mês e o ano no formato MM/AAAA" />
-        </label>
-        <p>Seu armário fica salvo só neste navegador.</p>
-        <button className="primary">Salvar</button>
-        <button type="button" onClick={() => add.current.close()}>Cancelar</button>
-      </form>
-    </dialog>
+    {editor && <ProductEditor item={editor.item} onSave={saveProduct} onClose={() => setEditor(null)} />}
     <dialog ref={help} aria-labelledby="help">
       <h2 id="help">Instalar Bloom</h2>
       <p>No iPhone ou iPad, abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p>

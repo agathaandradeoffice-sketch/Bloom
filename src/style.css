@@ -106,3 +106,28 @@ input[type="month"] { min-width: 0; min-height: 46px }
 #suggestions small { display: block; color: #89546a; font-weight: 400; margin-top: 3px }
 #suggestions .product-art { height: 48px; width: 48px; padding: 1px }
 input:focus-visible, select:focus-visible { outline: 2px solid #be4371; outline-offset: 1px }
+
+.card-actions { display: flex; width: 100%; justify-content: space-between; margin-top: auto; padding-top: 6px }
+.card-actions button:first-child { color: #97355d; background: #fff0f5; border-radius: 24px }
+.card-actions button:first-child:hover { background: #ffdeeb }
+.photo { display: block; width: 96px; height: 96px; border-radius: 18px; object-fit: contain; background: #fff4f7 }
+.photo-picker {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin-top: 16px; padding: 5px; border: 1px dashed #d998af; border-radius: 18px; background: #fff2f6;
+}
+.photo-picker input[hidden] { display: none }
+.photo-picker button { gap: 8px; margin: 0; border-radius: 14px }
+.photo-picker button + button { font-size: 13px; font-weight: 400 }
+.photo-picker .photo { width: min(36vw, 140px); height: min(36vw, 140px); background: white; border-radius: 14px }
+.edit-name { font-weight: 600; font-size: 17px; overflow-wrap: anywhere }
+dialog [role="alert"] { color: #9b1935 }
+dialog button:disabled { opacity: .6; cursor: wait }
+dialog label { margin-top: 12px }
+dialog .primary { margin-top: 14px }
+dialog form > p { margin: 10px 0 }
+@media (max-width: 360px) {
+  .photo-picker { gap: 4px }
+  .photo-picker button { font-size: 13px; gap: 4px }
+  .card-top { gap: 8px }
+  .card-top .photo { width: 80px; height: 80px }
+}
