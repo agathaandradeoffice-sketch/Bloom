@@ -30,19 +30,28 @@ export async function shrinkPhoto(file) {
   try {
     image.src = url
     await image.decode()
-    const scale = Math.min(1, 800 / Math.max(image.naturalWidth, image.naturalHeight))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return await new Promise((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error()), 'image/jpeg', 0.78)
-    })
+    return await encodePhoto(image, image.naturalWidth, image.naturalHeight)
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+export function capturePhoto(video) {
+  if (!video.videoWidth || !video.videoHeight) throw new Error('Câmera sem imagem')
+  return encodePhoto(video, video.videoWidth, video.videoHeight)
+}
+
+function encodePhoto(image, width, height) {
+  const scale = Math.min(1, 800 / Math.max(width, height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(width * scale))
+  canvas.height = Math.max(1, Math.round(height * scale))
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error()), 'image/jpeg', 0.78)
+  })
 }

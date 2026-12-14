@@ -7,6 +7,7 @@ import { expiryInfo } from './expiry.mjs'
 import './style.css'
 
 import { artwork, categories } from './catalog.mjs'
+import { DeleteDialog } from './BloomDialog.jsx'
 import ProductArt from './ProductArt.jsx'
 import ProductName, { BrandName } from './ProductName.jsx'
 import { Photo, PhotoPicker } from './Photo.jsx'
@@ -55,9 +56,7 @@ function ProductCard({ item, expiry, onDelete, onPhoto }) {
     </>}
     <div className="card-actions">
       <button onClick={onPhoto}>{item.photoId ? 'Editar foto' : 'Adicionar foto'}</button>
-      <button aria-label={'Excluir ' + item.name} onClick={() => {
-        if (window.confirm('Excluir “' + item.name + '” do armário?')) onDelete()
-      }}>Excluir</button>
+      <button aria-label={'Excluir ' + item.name} onClick={onDelete}>Excluir</button>
     </div>
   </li>
 }
@@ -140,6 +139,7 @@ function App() {
   const [error, setError] = useState('')
   const [install, setInstall] = useState(null)
   const [installed, setInstalled] = useState(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches)
+  const [pendingDelete, setPendingDelete] = useState(null)
   const [editor, setEditor] = useState(null)
   const help = useRef(null)
 
@@ -220,9 +220,11 @@ function App() {
       {error && <p role="alert">{error}</p>}
       {products.length > 0 && <ul aria-label="Meus produtos">
         {cards.map(({ item, expiry }) => <ProductCard key={item.id} item={item} expiry={expiry}
-          onPhoto={() => setEditor({ item })} onDelete={() => remove(item)} />)}
+          onPhoto={() => setEditor({ item })} onDelete={() => setPendingDelete(item)} />)}
       </ul>}
     </main>
+    {pendingDelete && <DeleteDialog item={pendingDelete} onClose={() => setPendingDelete(null)}
+      onConfirm={() => remove(pendingDelete)} />}
     {editor && <ProductEditor item={editor.item} onSave={saveProduct} onClose={() => setEditor(null)} />}
     <dialog ref={help} aria-labelledby="help">
       <h2 id="help">Instalar Bloom</h2>

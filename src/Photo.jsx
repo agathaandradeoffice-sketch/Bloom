@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { readPhoto, shrinkPhoto } from './photos.js'
+import Camera from './Camera.jsx'
+import { readPhoto, shrinkPhoto, capturePhoto } from './photos.js'
 
 export function Photo({ id, blob, alt, fallback = null }) {
   const [src, setSrc] = useState(null)
@@ -25,17 +26,19 @@ export function Photo({ id, blob, alt, fallback = null }) {
 
 export function PhotoPicker({ id, draft, onChange, busy, saving, setBusy }) {
   const input = useRef(null)
+  const [camera, setCamera] = useState(false)
+  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
   const [error, setError] = useState('')
   const hasPhoto = draft === undefined ? !!id : !!draft
 
-  async function select(event) {
-    const file = event.target.files[0]
-    event.target.value = ''
+  async function select(file) {
     if (!file) return
     setError('')
     setBusy(true)
     try {
-      const reduced = await shrinkPhoto(file)
+      const reduced = await (file instanceof HTMLVideoElement ? capturePhoto(file) : shrinkPhoto(file))
       if (input.current) onChange(reduced)
     } catch {
       setError('Não foi possível abrir a imagem. Tente outra foto em JPG ou PNG.')
@@ -47,9 +50,12 @@ export function PhotoPicker({ id, draft, onChange, busy, saving, setBusy }) {
   return <>
     <div className="photo-picker">
       {hasPhoto && <Photo id={id} blob={draft} alt="Prévia da foto" fallback={<span>Foto indisponível</span>} />}
-      <input hidden type="file" accept="image/*" capture="environment" ref={input} onChange={select} />
+      <input hidden type="file" accept="image/*" capture="environment" ref={input} onChange={event => {
+        select(event.target.files[0])
+        event.target.value = ''
+      }} />
       <div>
-        <button type="button" disabled={busy || saving} onClick={() => input.current.click()}>
+        <button type="button" disabled={busy || saving} onClick={() => mobile ? input.current.click() : setCamera(true)}>
           <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true">
             <path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2Z"/>
             <circle cx="12" cy="13" r="4"/>
@@ -62,6 +68,7 @@ export function PhotoPicker({ id, draft, onChange, busy, saving, setBusy }) {
         }}>Remover foto</button>}
       </div>
     </div>
+    {camera && <Camera onSelect={select} onClose={() => setCamera(false)} />}
     {error && <p role="alert">{error}</p>}
   </>
 }
