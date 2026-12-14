@@ -14,11 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  compilar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -26,10 +23,24 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node --test src/expiry.test.mjs
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          name: bloom-${{ github.run_attempt }}
+    outputs:
+      pacote: bloom-${{ github.run_attempt }}
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.compilar.outputs.pacote }}
