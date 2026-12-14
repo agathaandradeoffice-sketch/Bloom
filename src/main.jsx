@@ -189,7 +189,7 @@ function App() {
 
   return <>
     <header>
-      <div className="brand"><img src="./flor-192.png" alt="" />Meu armário de beleza</div>
+      <div className="brand"><img src="./lotus-192.png" alt="" />Meu armário de beleza</div>
       {!installed && <button className="install" onClick={() => {
         if (!install) return help.current.showModal()
         install.prompt()
@@ -202,7 +202,7 @@ function App() {
     </header>
     <main>
       <h1>Bloom</h1>
-      <p lang="en">Be beautiful. Be confident. Be free.</p>
+      <p lang="en">Beauty starts from within.</p>
       {!products.length && <>
         <img className="vanity" src="./penteadeira.svg" alt="" />
         <h2>Seu armário de beleza está vazio</h2>

@@ -1,7 +1,7 @@
 import React from 'react'
 
-const pink = '#ef91ae', light = '#ffd5df', cream = '#fff4e7', gold = '#f8c58c'
-const plum = '#904967', lilac = '#d8bde9', red = '#dc4979', peach = '#f8b497'
+const pink = '#e7a4a7', light = '#f8deda', cream = '#fffaed', gold = '#dcba79'
+const plum = '#844958', lilac = '#e1b3ae', red = '#af4e64', peach = '#edbca4'
 
 function box(x,y,w,h,r,fill) {
   return <rect x={x} y={y} width={w} height={h} rx={r} fill={fill}/>
@@ -37,7 +37,7 @@ const art = {
   gloss: <g transform="rotate(12 36 36)">{box(26,8,20,24,3,plum)}
     {box(26,31,20,33,4,pink)}{box(26,29,20,5,1,gold)}<path d="M31 39v17" stroke={cream} strokeWidth="3"/></g>,
   compact: <><ellipse cx="36" cy="27" rx="24" ry="19" fill={pink}/>
-    <ellipse cx="36" cy="27" rx="19" ry="15" fill="#f3e9fb"/>
+    <ellipse cx="36" cy="27" rx="19" ry="15" fill="#fff9ed"/>
     <path d="M25 29l12-12m-7 15 8-8" stroke="white" strokeWidth="3"/>
     <ellipse cx="36" cy="48" rx="27" ry="15" fill={light}/><ellipse cx="36" cy="47" rx="21" ry="10" fill={peach}/>
     {box(32,59,8,4,1,gold)}</>,
@@ -74,9 +74,9 @@ const art = {
 
 export default function ProductArt({ type }) {
   return <svg viewBox="0 0 72 72" className="product-art" aria-hidden="true"
-    stroke="#88445d" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" fill={plum}>
-    <ellipse cx="36" cy="63" rx="24" ry="3.5" fill="#ebafbf" opacity=".45" stroke="none"/>
+    stroke="#805145" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" fill={plum}>
+    <ellipse cx="36" cy="63" rx="24" ry="3.5" fill="#d8b8ab" opacity=".45" stroke="none"/>
     {art[type] || art.generic}
-    <path d="M12 6q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6Z" fill="#dc749c" stroke="none"/>
+    <path d="M12 6q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6Z" fill="#b98740" stroke="none"/>
   </svg>
 }
