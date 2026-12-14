@@ -6,7 +6,7 @@ body {
   background: radial-gradient(ellipse at center, #ffe2ec, transparent 67%), #fff8fa;
   font: 400 16px/1.5 'DM Sans', sans-serif;
 }
-header, .brand, button, li { display: flex; align-items: center }
+header, .brand, button, .toolbar, .category { display: flex; align-items: center }
 header { justify-content: space-between; padding: 22px 5vw; font-size: clamp(13px, 3.7vw, 16px); font-weight: 600 }
 .brand { gap: 9px }
 .brand img { width: 36px; border-radius: 50% }
@@ -30,16 +30,33 @@ main h2 { font-size: clamp(27px, 5vw, 34px); text-wrap: balance }
 }
 .primary:hover { background: #a92a5e }
 .primary span { font-size: 21px; font-weight: 400 }
-dialog, section { width: min(92%, 420px); margin: auto; padding: 28px; background: #fffafb; color: inherit; border: none; border-radius: 24px }
+dialog { width: min(92%, 420px); margin: auto; padding: 28px; background: #fffafb; color: inherit; border: none; border-radius: 24px }
 dialog::backdrop { background: #51233655; backdrop-filter: blur(4px) }
 dialog button { width: 100%; margin-top: 10px }
 dialog p { font-size: 14px }
 label { display: block; margin-top: 22px }
-input { display: block; width: 100%; font: inherit; padding: 10px; border: 1px solid #db9db6; border-radius: 10px; margin-top: 6px }
-section { margin-top: 44px }
-ul { padding: 0; margin-bottom: 0 }
-li { justify-content: space-between; gap: 12px; text-align: left; overflow-wrap: anywhere; border-top: 1px solid #f1d4df; padding: 6px 0 }
-li button { font-size: 13px }
+input, select { color: inherit; background: white; display: block; width: 100%; font: inherit; padding: 10px; border: 1px solid #db9db6; border-radius: 10px; margin-top: 6px }
+main { max-width: 1000px; margin: auto }
+.toolbar { justify-content: space-between; gap: 8px; margin: 32px auto 20px }
+.toolbar .primary { margin: 0 }
+.toolbar p { margin: 0; font-weight: 600; color: #853353 }
+.vanity ~ .toolbar { flex-direction: column; margin: 14px auto; gap: 16px }
+ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 16px; padding: 0; margin: 0 }
+li {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 20px 20px 8px; background: #fffdfd; border: 1px solid #f5d7e2;
+  border-radius: 22px; text-align: left; box-shadow: 0 5px 18px #9c30560a;
+}
+.category { font-size: 14px; font-weight: 600; color: #993457; background: #ffeaf1; padding: 6px 12px; border-radius: 24px; gap: 6px }
+li h3, li p { overflow-wrap: anywhere; max-width: 100% }
+li h3 { margin: 14px 0 2px; font-size: 20px; line-height: 1.3 }
+li p { color: #795265; margin: 0 0 12px }
+li button { align-self: flex-end; margin-top: auto; border-radius: 12px; padding: 0 10px; font-size: 14px }
+@media (max-width: 420px) {
+  .toolbar .primary { padding: 0 14px; font-size: 14px; gap: 4px }
+  .toolbar p { font-size: 14px }
+  dialog { padding: 20px }
+}
 @media (max-width: 480px) {
   .install span { display: none }
   .install { padding: 0 11px }
