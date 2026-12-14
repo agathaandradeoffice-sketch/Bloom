@@ -6,14 +6,11 @@ import '@fontsource/dm-sans/latin-600.css'
 import { expiryInfo } from './expiry.mjs'
 import './style.css'
 
+import { artwork, categories } from './catalog.mjs'
+import ProductArt from './ProductArt.jsx'
+import ProductName from './ProductName.jsx'
+
 const storageKey = 'bloom.produtos.v1'
-const categories = {
-  Skincare: 'M8 3h8v5H8z M9 8v3l-3 3v7h12v-7l-3-3V8 M6 15h12',
-  Maquiagem: 'M9 12V4q0-2 2-1l4 3v6 M8 12h8v9H8z M8 15h8',
-  Cabelo: 'M7 3h10v5H7z M8 8l-2 4v9h12v-9l-2-4 M6 13h12 M10 17h4',
-  Corpo: 'M5 3h14l-3 14H8z M8 17v4h8v-4 M6 6h12 M10 11h4',
-  Perfume: 'M9 3h6v4H9z M12 7v3 M7 10h10q3 0 3 3v5q0 3-3 3H7q-3 0-3-3v-5q0-3 3-3z M10 14h4v3h-4z',
-}
 
 function useToday() {
   const [today, setToday] = useState(() => new Date())
@@ -40,12 +37,9 @@ function useToday() {
 
 function ProductCard({ item, expiry, onDelete }) {
   return <li>
-    <div className="category">
-      {item.category && <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
-        fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
-        <path d={categories[item.category]} />
-      </svg>}
-      {item.category || 'Sem categoria'}
+    <div className="card-top">
+      <ProductArt type={artwork(item.name)} />
+      <div className="category">{item.category || 'Sem categoria'}</div>
     </div>
     <h3>{item.name}</h3>
     <p>{item.brand || 'Marca não informada'}</p>
@@ -150,12 +144,12 @@ function App() {
     <dialog ref={add} onClose={event => event.target.querySelector('form').reset()} aria-labelledby="new">
       <form onSubmit={submit}>
         <h2 id="new">Adicionar produto</h2>
-        <label>Nome do produto<input name="product" required pattern=".*\S.*" maxLength="90" placeholder="Ex. Batom rosa" autoFocus /></label>
+        <ProductName />
         <label>Marca<input name="brand" required pattern=".*\S.*" maxLength="80" placeholder="Ex. Natura" /></label>
         <label>Categoria
           <select name="category" required defaultValue="">
             <option value="" disabled>Selecione uma categoria</option>
-            {Object.keys(categories).map(category => <option key={category}>{category}</option>)}
+            {categories.map(category => <option key={category}>{category}</option>)}
           </select>
         </label>
         <label>Validade <small>(opcional)</small>
