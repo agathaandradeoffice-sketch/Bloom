@@ -8,7 +8,7 @@ import './style.css'
 
 import { artwork, categories } from './catalog.mjs'
 import ProductArt from './ProductArt.jsx'
-import ProductName from './ProductName.jsx'
+import ProductName, { BrandName } from './ProductName.jsx'
 import { Photo, PhotoPicker } from './Photo.jsx'
 import { writePhoto, deletePhoto } from './photos.js'
 
@@ -97,7 +97,7 @@ function ProductEditor({ item, onSave, onClose }) {
       <h2 id="editor-title">{item ? 'Foto do produto' : 'Adicionar produto'}</h2>
       {item ? <p className="edit-name">{item.name}</p> : <>
         <ProductName />
-        <label>Marca<input name="brand" required pattern=".*\S.*" maxLength="80" placeholder="Ex. Natura" /></label>
+        <BrandName />
         <label>Categoria
           <select name="category" required defaultValue="">
             <option value="" disabled>Selecione uma categoria</option>

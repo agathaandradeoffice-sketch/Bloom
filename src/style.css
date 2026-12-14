@@ -91,20 +91,20 @@ input[type="month"] { min-width: 0; min-height: 46px }
   border-radius: 50%; padding: 4px;
 }
 .name-field { position: relative }
-#suggestions {
+.suggestions {
   position: absolute; z-index: 2; top: calc(100% + 4px); width: 100%;
   max-height: min(265px, 35dvh); overflow-y: auto; overscroll-behavior: contain;
   background: white; border-radius: 16px; border: 1px solid #edc5d3;
   box-shadow: 0 10px 22px #73334a21;
 }
-#suggestions [role="option"] {
+.suggestions [role="option"] {
   display: flex; align-items: center; gap: 12px; padding: 8px 12px;
   font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer;
 }
-#suggestions [role="option"] + [role="option"] { border-top: 1px solid #fae7ee }
-#suggestions [role="option"]:hover, #suggestions [aria-selected="true"] { background: #fff0f5 }
-#suggestions small { display: block; color: #89546a; font-weight: 400; margin-top: 3px }
-#suggestions .product-art { height: 48px; width: 48px; padding: 1px }
+.suggestions [role="option"] + [role="option"] { border-top: 1px solid #fae7ee }
+.suggestions [role="option"]:hover, .suggestions [aria-selected="true"] { background: #fff0f5 }
+.suggestions small { display: block; color: #89546a; font-weight: 400; margin-top: 3px }
+.suggestions .product-art { height: 48px; width: 48px; padding: 1px }
 input:focus-visible, select:focus-visible { outline: 2px solid #be4371; outline-offset: 1px }
 
 .card-actions { display: flex; width: 100%; justify-content: space-between; margin-top: auto; padding-top: 6px }
@@ -131,3 +131,6 @@ dialog form > p { margin: 10px 0 }
   .card-top { gap: 8px }
   .card-top .photo { width: 80px; height: 80px }
 }
+
+#brand-suggestions { max-height: min(232px, 35dvh) }
+#brand-suggestions [role="option"] { min-height: 46px; padding-inline: 16px }
